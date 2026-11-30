@@ -417,7 +417,7 @@ export default function CourseDetailsPage() {
 
             {/* Tab 2: Curriculum Accordion */}
             {activeTab === "curriculum" && (
-              <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 space-y-4 shadow-xs">
+              <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6 md:p-8 space-y-4 shadow-xs">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <h2 className="text-lg sm:text-xl font-bold text-[#002b5b]">
                     Curriculum Content
@@ -441,19 +441,19 @@ export default function CourseDetailsPage() {
                         >
                           <button
                             onClick={() => toggleModule(modId)}
-                            className={`w-full flex items-center justify-between p-4 text-left gap-3 transition-colors cursor-pointer ${
+                            className={`w-full flex items-center justify-between p-3.5 sm:p-4 text-left gap-3 transition-colors cursor-pointer ${
                               isExpanded ? "bg-slate-50" : "bg-white hover:bg-slate-50/60"
                             }`}
                           >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <span className="w-7 h-7 rounded-lg bg-sky-50 text-[#0077b6] font-bold text-xs flex items-center justify-center shrink-0">
+                            <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                              <span className="w-7 h-7 rounded-lg bg-sky-50 text-[#0077b6] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
                                 {idx + 1}
                               </span>
-                              <div className="min-w-0">
-                                <h4 className="text-sm font-bold text-slate-900 truncate">
+                              <div className="min-w-0 flex-1">
+                                <h4 className="text-sm font-bold text-slate-900 line-clamp-2 break-words leading-snug">
                                   {mod.title || mod.name || `Module ${idx + 1}`}
                                 </h4>
-                                <span className="text-xs text-slate-400 font-medium">
+                                <span className="text-xs text-slate-400 font-medium block mt-0.5">
                                   {totalLessons} {totalLessons === 1 ? "lesson" : "lessons"}
                                 </span>
                               </div>
@@ -489,20 +489,20 @@ export default function CourseDetailsPage() {
                                       }
                                     }}
                                   >
-                                    <div className="flex items-center justify-between gap-3">
-                                      <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="flex items-start sm:items-center justify-between gap-2.5">
+                                      <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
                                         {lesson.is_preview ? (
-                                          <Play className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600 shrink-0" />
+                                          <Play className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
                                         ) : (
-                                          <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                          <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5 sm:mt-0" />
                                         )}
-                                        <span className="text-xs sm:text-sm font-medium text-slate-700 truncate">
+                                        <span className="text-xs sm:text-sm font-medium text-slate-700 line-clamp-2 break-words leading-snug">
                                           {lesson.title}
                                         </span>
                                       </div>
 
                                       {lesson.is_preview && (
-                                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">
+                                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0 mt-0.5 sm:mt-0">
                                           Preview
                                         </span>
                                       )}

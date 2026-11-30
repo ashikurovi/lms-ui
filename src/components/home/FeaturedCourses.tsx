@@ -233,13 +233,13 @@ export default function FeaturedCourses() {
 
         {/* ==================== BATCHES GRID (API DATA ONLY) ==================== */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-10 sm:mt-12">
-            {[1, 2, 3].map((n) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mt-10 sm:mt-12">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
               <div
                 key={n}
                 className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4 animate-pulse shadow-xs"
               >
-                <div className="h-48 bg-slate-200 rounded-2xl w-full" />
+                <div className="h-44 sm:h-48 bg-slate-200 rounded-2xl w-full" />
                 <div className="h-4 bg-slate-200 rounded w-1/3" />
                 <div className="h-6 bg-slate-200 rounded w-4/5" />
                 <div className="h-8 bg-slate-200 rounded w-full" />
@@ -263,13 +263,14 @@ export default function FeaturedCourses() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-10 sm:mt-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mt-10 sm:mt-12">
             {filteredCourses.map((course, idx) => (
               <ScrollReveal
                 key={course.id || idx}
                 direction="up"
-                delay={(idx % 3) * 100}
+                delay={(idx % 4) * 80}
                 duration={550}
+                className="h-full"
               >
                 <CourseCard course={course} />
               </ScrollReveal>
