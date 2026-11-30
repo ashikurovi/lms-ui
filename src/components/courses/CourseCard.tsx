@@ -36,7 +36,13 @@ function formatDuration(val: string | undefined): string {
   return clean;
 }
 
-export default function CourseCard({ course }: { course: CourseCardItem }) {
+export default function CourseCard({
+  course,
+  imageClassName,
+}: {
+  course: CourseCardItem;
+  imageClassName?: string;
+}) {
   const [timeLeft, setTimeLeft] = React.useState<string | null>(null);
   const [isEndingSoon, setIsEndingSoon] = React.useState(false);
 
@@ -82,7 +88,7 @@ export default function CourseCard({ course }: { course: CourseCardItem }) {
     <Link href={`/courses/${course.id}`} className="block group h-full">
       <div className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-xs hover:shadow-xl hover:border-sky-300 transition-all duration-300 hover:-translate-y-1.5 flex flex-col h-full">
         {/* Thumbnail Container */}
-        <div className="relative h-44 sm:h-48 overflow-hidden bg-slate-100 shrink-0">
+        <div className={`relative overflow-hidden bg-slate-100 shrink-0 ${imageClassName || "h-48 sm:h-52"}`}>
           <img
             src={course.image}
             alt={course.title}
