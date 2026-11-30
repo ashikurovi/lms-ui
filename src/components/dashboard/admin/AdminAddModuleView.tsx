@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { FolderTree, ArrowLeft } from "lucide-react";
-import { CreateModulePayload } from "@/services/api/modulesApi";
+import { CreateModulePayload, modulesApi } from "@/services/api/modulesApi";
 import { coursesApi, CourseItem } from "@/services/api/coursesApi";
 import { uploadApi } from "@/services/api/uploadApi";
 
@@ -31,6 +31,29 @@ export default function AdminAddModuleView({ onBack, onAdd }: AdminAddModuleView
       }
     });
   }, []);
+
+  useEffect(() => {
+    if (!form.course_id) {
+      setForm((p) => ({ ...p, order: 1 }));
+      return;
+    }
+    modulesApi
+      .getAllModules({ course_id: form.course_id, limit: 100 })
+      .then((res) => {
+        if (res.statusCode === 200 && res.data?.items) {
+          const items = res.data.items;
+          if (items.length > 0) {
+            const maxOrder = Math.max(...items.map((m) => Number(m.order) || 0));
+            setForm((p) => ({ ...p, order: maxOrder + 1 }));
+          } else {
+            setForm((p) => ({ ...p, order: 1 }));
+          }
+        }
+      })
+      .catch(() => {
+        setForm((p) => ({ ...p, order: 1 }));
+      });
+  }, [form.course_id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,10 +137,23 @@ export default function AdminAddModuleView({ onBack, onAdd }: AdminAddModuleView
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="font-bold text-slate-700 block mb-1.5">Order</label>
-              <input type="number" required min="1" value={form.order} onChange={(e) => update("order", parseInt(e.target.value) || 1)} className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-[#0077b6] focus:outline-none" />
+              <label className="font-bold text-slate-700 block mb-1.5">Module Order</label>
+              <div className="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-bold flex items-center justify-between shadow-2xs">
+                <span className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-lg bg-[#0077b6] text-white flex items-center justify-center text-xs font-black">
+                    {form.order}
+                  </span>
+                  <span>Module {form.order}</span>
+                </span>
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  Auto-assigned
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                Calculated automatically based on the course syllabus.
+              </p>
             </div>
             <div>
               <label className="font-bold text-slate-700 block mb-1.5">Status</label>

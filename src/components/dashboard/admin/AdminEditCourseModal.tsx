@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { X, BookOpen, Loader2, Sparkles, Video, Image, FileText } from "lucide-react";
+import { X, BookOpen, Loader2, Sparkles, Video, Image, FileText, Upload, Trash2 } from "lucide-react";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { CourseItem, CreateCoursePayload } from "@/services/api/coursesApi";
 import { categoryApi, CategoryItem } from "@/services/api/categoryApi";
+import { uploadApi } from "@/services/api";
 import dynamic from "next/dynamic";
 import Select from "react-select";
 import "react-quill-new/dist/quill.snow.css";
@@ -43,6 +44,7 @@ export default function AdminEditCourseModal({
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [mentorsList, setMentorsList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -78,6 +80,28 @@ export default function AdminEditCourseModal({
   }, [course, isOpen]);
 
   if (!mounted || !isOpen || !course) return null;
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    setError(null);
+    try {
+      const res = await uploadApi.uploadFile(file);
+      if ((res.statusCode === 200 || res.statusCode === 201) && res.data?.url) {
+        setThumbnail(res.data.url);
+      } else {
+        setError(res.message || "Failed to upload course thumbnail image.");
+      }
+    } catch (err: any) {
+      console.error("Upload error:", err);
+      setError(err?.message || "An error occurred while uploading thumbnail image.");
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -309,15 +333,77 @@ export default function AdminEditCourseModal({
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="font-bold text-slate-700 block mb-1.5 text-xs sm:text-sm">Thumbnail Image URL</label>
-                <input
-                  type="url"
-                  value={thumbnail}
-                  onChange={(e) => setThumbnail(e.target.value)}
-                  className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-[#0077b6] focus:outline-none text-slate-900 font-medium text-xs sm:text-sm"
-                  placeholder="https://..."
-                />
+                <label className="font-bold text-slate-700 block mb-1.5 text-xs sm:text-sm">
+                  Thumbnail Image
+                </label>
+                <div className="space-y-2.5">
+                  <label
+                    className={`flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-all w-full shadow-2xs ${
+                      uploadingImage ? "opacity-60 cursor-not-allowed" : ""
+                    }`}
+                  >
+                    {uploadingImage ? (
+                      <>
+                        <Loader2 className="w-4 h-4 text-[#0077b6] animate-spin" />
+                        <span>Uploading Image...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 text-[#0077b6]" />
+                        <span>Upload Thumbnail Image</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleImageUpload}
+                      disabled={uploadingImage}
+                    />
+                  </label>
+
+                  {/* Thumbnail Preview */}
+                  {thumbnail && (
+                    <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img
+                          src={thumbnail}
+                          alt="Thumbnail preview"
+                          className="h-12 w-16 object-cover rounded-lg border border-slate-200 shrink-0 bg-slate-50"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "/placeholder-course.png";
+                          }}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                            ✓ Image Attached
+                          </p>
+                          <p className="text-[11px] text-slate-400 truncate max-w-[150px] sm:max-w-[190px]">
+                            {thumbnail}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setThumbnail("")}
+                        className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                        title="Remove image"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  <input
+                    type="text"
+                    value={thumbnail}
+                    onChange={(e) => setThumbnail(e.target.value)}
+                    placeholder="Or paste image URL here..."
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 placeholder:text-slate-400 text-xs focus:border-[#0077b6] focus:outline-none"
+                  />
+                </div>
               </div>
+
               <div>
                 <label className="font-bold text-slate-700 block mb-1.5 text-xs sm:text-sm">Intro Video URL</label>
                 <input
