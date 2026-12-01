@@ -48,6 +48,7 @@ export default function AdminAddCourseView({ onBack, onAdd }: AdminAddCourseView
     duration_unit: "hours",
     status: "draft",
     visibility: "public",
+    order: 1,
     mentor_ids: [],
   });
 
@@ -59,15 +60,23 @@ export default function AdminAddCourseView({ onBack, onAdd }: AdminAddCourseView
   useEffect(() => {
     (async () => {
       try {
-        const [catRes, mentorRes] = await Promise.all([
+        const { coursesApi } = await import("@/services/api/coursesApi");
+        const [catRes, mentorRes, coursesRes] = await Promise.all([
           categoryApi.getAllCategories({ limit: 100 }),
-          mentorsApi.getAllMentors({ limit: 100 })
+          mentorsApi.getAllMentors({ limit: 100 }),
+          coursesApi.getAllCourses({ limit: 100 }),
         ]);
         if (catRes.statusCode === 200 && catRes.data?.items) {
           setCategories(catRes.data.items);
         }
         if (mentorRes.statusCode === 200 && mentorRes.data?.items) {
           setMentors(mentorRes.data.items);
+        }
+        if (coursesRes.statusCode === 200 && coursesRes.data?.items?.length) {
+          const maxOrder = Math.max(
+            ...coursesRes.data.items.map((c) => Number(c.order) || 0)
+          );
+          setForm((p) => ({ ...p, order: maxOrder + 1 }));
         }
       } catch (e) {
         console.error("Failed to load resources", e);
@@ -322,8 +331,8 @@ export default function AdminAddCourseView({ onBack, onAdd }: AdminAddCourseView
         </div>
 
         <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-4">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-200 pb-2">Visibility & Status</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-200 pb-2">Visibility, Order & Status</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="font-bold text-slate-700 block mb-1.5 text-sm">Status</label>
               <select value={form.status} onChange={(e) => update("status", e.target.value)} className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#0077b6] focus:outline-none font-bold">
@@ -340,6 +349,17 @@ export default function AdminAddCourseView({ onBack, onAdd }: AdminAddCourseView
                 <option value="private">Private</option>
                 <option value="unlisted">Unlisted</option>
               </select>
+            </div>
+            <div>
+              <label className="font-bold text-slate-700 block mb-1.5 text-sm">Display Order</label>
+              <input
+                type="number"
+                min="0"
+                value={form.order ?? 1}
+                onChange={(e) => update("order", Math.max(0, parseInt(e.target.value, 10) || 0))}
+                className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#0077b6] focus:outline-none font-bold"
+              />
+              <p className="text-[11px] text-slate-400 mt-1">Lower numbers appear first on landing & admin</p>
             </div>
           </div>
           

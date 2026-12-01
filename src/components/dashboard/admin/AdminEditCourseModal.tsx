@@ -39,6 +39,7 @@ export default function AdminEditCourseModal({
   const [duration, setDuration] = useState<number>(0);
   const [durationUnit, setDurationUnit] = useState<"hours" | "days" | "weeks" | "months" | "years">("hours");
   const [status, setStatus] = useState<"draft" | "published" | "archived" | "upcoming">("published");
+  const [order, setOrder] = useState<number>(1);
   const [mentorIds, setMentorIds] = useState<string[]>([]);
 
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -74,6 +75,7 @@ export default function AdminEditCourseModal({
       setDuration(course.duration || 0);
       setDurationUnit(course.duration_unit || "hours");
       setStatus(course.status || "published");
+      setOrder(course.order ?? 1);
       setMentorIds(course.mentor_ids || course.mentors?.map(m => m.id) || []);
       setError(null);
     }
@@ -126,6 +128,7 @@ export default function AdminEditCourseModal({
         duration: Number(duration) || 0,
         duration_unit: durationUnit,
         status,
+        order: Math.max(0, Number(order) || 0),
         mentor_ids: mentorIds.length > 0 ? mentorIds : undefined,
       });
       onClose();
@@ -278,7 +281,7 @@ export default function AdminEditCourseModal({
             <h4 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-2 border-b border-slate-200/60 pb-2">
               <Sparkles className="w-4 h-4 text-[#0077b6]" /> Academic Level & Duration
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <div>
                 <label className="font-bold text-slate-700 block mb-1.5 text-xs sm:text-sm">Skill Level</label>
                 <select
@@ -321,6 +324,16 @@ export default function AdminEditCourseModal({
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
                   className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-[#0077b6] focus:outline-none text-slate-900 font-medium text-xs sm:text-sm"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1.5 text-xs sm:text-sm">Display Order</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={order}
+                  onChange={(e) => setOrder(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                  className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-[#0077b6] focus:outline-none text-slate-900 font-bold text-xs sm:text-sm"
                 />
               </div>
             </div>

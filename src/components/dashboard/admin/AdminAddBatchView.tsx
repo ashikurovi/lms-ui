@@ -33,6 +33,7 @@ export default function AdminAddBatchView({
     discount_price: 0,
     fb_group_link: "",
     timezone: "Asia/Dhaka",
+    order: 1,
   });
   
   const [loading, setLoading] = useState(false);
@@ -59,6 +60,14 @@ export default function AdminAddBatchView({
         setCourses(res.data.items);
       }
     });
+    batchesApi.getAllBatches({ limit: 100 }).then((res) => {
+      if (res.statusCode === 200 && res.data?.items?.length) {
+        const maxOrder = Math.max(
+          ...res.data.items.map((b) => Number(b.order) || 0)
+        );
+        setForm((p) => ({ ...p, order: maxOrder + 1 }));
+      }
+    }).catch(() => {});
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -248,7 +257,17 @@ export default function AdminAddBatchView({
         <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-4">
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-200 pb-2">Configuration</h3>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div>
+              <label className="font-bold text-slate-700 block mb-1.5">Display Order</label>
+              <input
+                type="number"
+                min="0"
+                value={form.order ?? 1}
+                onChange={(e) => update("order", Math.max(0, parseInt(e.target.value, 10) || 0))}
+                className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-[#0077b6] focus:outline-none font-bold"
+              />
+            </div>
             <div>
               <label className="font-bold text-slate-700 block mb-1.5">Capacity</label>
               <input type="number" required min="1" value={form.capacity} onChange={(e) => update("capacity", parseInt(e.target.value) || 0)} className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-[#0077b6] focus:outline-none" />

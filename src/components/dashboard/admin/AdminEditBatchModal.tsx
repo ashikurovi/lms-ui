@@ -35,6 +35,7 @@ export default function AdminEditBatchModal({
   const [price, setPrice] = useState<number>(0);
   const [discountPrice, setDiscountPrice] = useState<number>(0);
   const [fbGroupLink, setFbGroupLink] = useState("");
+  const [order, setOrder] = useState<number>(1);
 
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -73,6 +74,7 @@ export default function AdminEditBatchModal({
       setPrice(batch.price || 0);
       setDiscountPrice(batch.discount_price || 0);
       setFbGroupLink(batch.fb_group_link || "");
+      setOrder(batch.order ?? 1);
       setError(null);
     }
   }, [batch, isOpen]);
@@ -104,6 +106,7 @@ export default function AdminEditBatchModal({
         price: Number(price) || 0,
         discount_price: Number(discountPrice) || 0,
         fb_group_link: fbGroupLink.trim() || undefined,
+        order: Math.max(0, Number(order) || 0),
       });
       onClose();
     } catch (err: any) {
@@ -177,7 +180,7 @@ export default function AdminEditBatchModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="font-bold text-slate-700 block mb-1.5 text-xs sm:text-sm">Linked Course</label>
                 <select
@@ -205,6 +208,16 @@ export default function AdminEditBatchModal({
                   <option value="completed">Completed</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1.5 text-xs sm:text-sm">Display Order</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={order}
+                  onChange={(e) => setOrder(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                  className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-[#0077b6] focus:outline-none text-slate-900 font-bold text-xs sm:text-sm"
+                />
               </div>
             </div>
           </div>

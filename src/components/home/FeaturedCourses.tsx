@@ -11,6 +11,7 @@ import { categoryApi } from "@/services/api/categoryApi";
 interface BatchItemWithCategory extends CourseCardItem {
   categoryId?: string;
   categoryName?: string;
+  order?: number;
 }
 
 interface ApiCategory {
@@ -44,8 +45,8 @@ export default function FeaturedCourses() {
           console.error("Failed to fetch course categories:", catErr);
         }
 
-        // 2. Fetch batches directly from the API
-        const res = await batchesApi.getAllBatches({ limit: 50 });
+        // 2. Fetch batches directly from the API (sorted by display order)
+        const res = await batchesApi.getAllBatches({ limit: 50, sort_order: "ASC" });
         if (!isMounted) return;
 
         let items: BatchItemWithCategory[] = [];
@@ -53,6 +54,7 @@ export default function FeaturedCourses() {
         if (res.statusCode === 200 && res.data?.items?.length) {
           items = res.data.items
             .filter((b: any) => !b.deleted_at && b.status?.toLowerCase() !== "completed")
+            .sort((a: any, b: any) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
             .map((b: any) => {
               const c = b.course || {};
               const price = Number(b.price) || 16000;
@@ -84,6 +86,7 @@ export default function FeaturedCourses() {
                 categoryId: catId,
                 categoryName: catName,
                 registrationEnd: b.registration_end,
+                order: b.order ?? Number.MAX_SAFE_INTEGER,
               };
             });
         }
@@ -91,9 +94,11 @@ export default function FeaturedCourses() {
         // Fallback to courses directly from API if no batches exist
         if (!items.length) {
           const { coursesApi } = await import("@/services/api");
-          const cRes = await coursesApi.getAllCourses({ limit: 50 });
+          const cRes = await coursesApi.getAllCourses({ limit: 50, sort_order: "ASC" });
           if (cRes.statusCode === 200 && cRes.data?.items?.length) {
-            items = cRes.data.items.map((c: any) => {
+            items = cRes.data.items
+              .sort((a: any, b: any) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
+              .map((c: any) => {
               const price = Number(c.price) || 16000;
               const discountPrice = Number(c.discount_price) || price;
               const catId = c.category?.id || c.category_id || "";
@@ -121,6 +126,7 @@ export default function FeaturedCourses() {
                     : "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=800&q=80",
                 categoryId: catId,
                 categoryName: catName,
+                order: c.order ?? Number.MAX_SAFE_INTEGER,
               };
             });
           }

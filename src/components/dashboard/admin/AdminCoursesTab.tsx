@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { BookOpen, Search, Plus, Eye, Edit, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { BookOpen, Search, Plus, Eye, Edit, Trash2, ChevronLeft, ChevronRight, X, RotateCcw, ArrowUpDown } from "lucide-react";
 import AdminAddCourseView from "./AdminAddCourseView";
 import AdminCourseDetails from "./AdminCourseDetails";
 import AdminEditCourseModal from "./AdminEditCourseModal";
@@ -11,6 +11,9 @@ import { coursesApi, CourseItem, CreateCoursePayload } from "@/services/api/cour
 export default function AdminCoursesTab() {
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [search, setSearch] = useState("");
+  const [orderFilter, setOrderFilter] = useState("");
+  const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("ASC");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [isAddingCourse, setIsAddingCourse] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<CourseItem | null>(null);
   const [editingCourse, setEditingCourse] = useState<CourseItem | null>(null);
@@ -26,7 +29,14 @@ export default function AdminCoursesTab() {
   const fetchCourses = async () => {
     setIsLoading(true);
     try {
-      const res = await coursesApi.getAllCourses({ page, limit, search });
+      const res = await coursesApi.getAllCourses({
+        page,
+        limit,
+        search: search.trim() || undefined,
+        status: statusFilter !== "all" ? statusFilter : undefined,
+        order: orderFilter.trim() !== "" ? orderFilter.trim() : undefined,
+        sort_order: sortOrder,
+      });
       if (res.statusCode === 200 && res.data?.items) {
         setCourses(res.data.items);
         setTotalPages(res.data.totalPages || 1);
@@ -44,7 +54,17 @@ export default function AdminCoursesTab() {
 
   useEffect(() => {
     fetchCourses();
-  }, [page, search]);
+  }, [page, search, orderFilter, sortOrder, statusFilter]);
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setOrderFilter("");
+    setStatusFilter("all");
+    setSortOrder("ASC");
+    setPage(1);
+  };
+
+  const isFiltered = search !== "" || orderFilter !== "" || statusFilter !== "all" || sortOrder !== "ASC";
 
   const handlePageChange = (newPage: number) => {
     if (newPage > 0 && newPage <= totalPages) {
@@ -127,21 +147,98 @@ export default function AdminCoursesTab() {
         </button>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative max-w-md w-full">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input 
-            type="text" 
-            placeholder="Search courses by title or code..." 
-            value={search} 
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }} 
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-[#0077b6] focus:outline-none" 
-          />
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/80 p-3.5 sm:p-4 rounded-2xl border border-slate-200">
+        <div className="flex flex-col sm:flex-row flex-wrap sm:items-center gap-3 flex-1">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input 
+              type="text" 
+              placeholder="Search courses by title or code..." 
+              value={search} 
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }} 
+              className="w-full pl-10 pr-8 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#0077b6] focus:outline-none font-medium" 
+            />
+            {search && (
+              <button
+                onClick={() => { setSearch(""); setPage(1); }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                title="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="relative min-w-[155px]">
+            <input
+              type="number"
+              min="0"
+              placeholder="Filter by Order #"
+              value={orderFilter}
+              onChange={(e) => {
+                setOrderFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3.5 py-2 pr-8 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#0077b6] focus:outline-none font-semibold text-slate-700"
+            />
+            {orderFilter && (
+              <button
+                onClick={() => { setOrderFilter(""); setPage(1); }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                title="Clear order filter"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="relative min-w-[155px]">
+            <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              value={sortOrder}
+              onChange={(e) => {
+                setSortOrder(e.target.value as "ASC" | "DESC");
+                setPage(1);
+              }}
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#0077b6] focus:outline-none font-semibold text-slate-700 cursor-pointer"
+            >
+              <option value="ASC">Order: Low → High</option>
+              <option value="DESC">Order: High → Low</option>
+            </select>
+          </div>
+
+          <div className="relative min-w-[130px]">
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#0077b6] focus:outline-none font-semibold text-slate-700 cursor-pointer"
+            >
+              <option value="all">All Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+
+          {isFiltered && (
+            <button
+              onClick={handleResetFilters}
+              className="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              title="Reset all filters"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset</span>
+            </button>
+          )}
         </div>
-        <span className="px-4 py-1.5 rounded-full bg-sky-50 text-[#0077b6] text-xs sm:text-sm font-bold border border-sky-200 shrink-0">
+        <span className="px-3.5 py-1.5 rounded-full bg-sky-50 text-[#0077b6] text-xs font-extrabold border border-sky-200 shrink-0 self-start lg:self-center">
           {totalCourses} Courses Found
         </span>
       </div>
@@ -150,6 +247,7 @@ export default function AdminCoursesTab() {
         <table className="w-full text-left text-xs sm:text-sm">
           <thead className="bg-slate-50 text-slate-700 uppercase text-xs font-extrabold border-b border-slate-200">
             <tr>
+              <th className="p-4">Order</th>
               <th className="p-4">Course Details</th>
               <th className="p-4">Category</th>
               <th className="p-4">Duration & Level</th>
@@ -160,7 +258,7 @@ export default function AdminCoursesTab() {
           <tbody className="divide-y divide-slate-100 font-medium">
             {isLoading ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-slate-500 font-semibold">
+                <td colSpan={6} className="p-8 text-center text-slate-500 font-semibold">
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-4 h-4 border-2 border-[#0077b6] border-t-transparent rounded-full animate-spin"></div>
                     <span>Loading courses...</span>
@@ -169,13 +267,18 @@ export default function AdminCoursesTab() {
               </tr>
             ) : courses.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-slate-500 font-semibold">
-                  No courses found. Create one to get started!
+                <td colSpan={6} className="p-8 text-center text-slate-500 font-semibold">
+                  {isFiltered ? "No courses match the selected order/filter." : "No courses found. Create one to get started!"}
                 </td>
               </tr>
             ) : (
               courses.map((course) => (
                 <tr key={course.id} className="hover:bg-slate-50 transition-colors">
+                  <td className="p-4">
+                    <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-sky-50 text-[#0077b6] border border-sky-200 font-black text-xs">
+                      #{course.order ?? "-"}
+                    </span>
+                  </td>
                   <td className="p-4 font-bold text-slate-900">
                     <div className="flex items-center gap-3">
                       {course.thumbnail ? (

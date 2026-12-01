@@ -20,6 +20,7 @@ export interface BatchItem {
   price?: number;
   discount_price?: number;
   fb_group_link?: string;
+  order?: number;
   course?: any;
   createdAt?: string;
 }
@@ -48,6 +49,7 @@ export interface CreateBatchPayload {
   price?: number;
   discount_price?: number;
   fb_group_link?: string;
+  order?: number;
 }
 
 export const batchesApi = {
@@ -59,6 +61,8 @@ export const batchesApi = {
     status?: string;
     mode?: string;
     mentor_id?: string;
+    order?: number | string;
+    sort_order?: "ASC" | "DESC";
   }): Promise<ApiResponse<PaginatedBatches>> {
     const sp = new URLSearchParams();
     if (params?.page) sp.set("page", params.page.toString());
@@ -68,6 +72,10 @@ export const batchesApi = {
     if (params?.status) sp.set("status", params.status);
     if (params?.mode) sp.set("mode", params.mode);
     if (params?.mentor_id) sp.set("mentor_id", params.mentor_id);
+    if (params?.order !== undefined && params?.order !== "") {
+      sp.set("order", params.order.toString());
+    }
+    if (params?.sort_order) sp.set("sort_order", params.sort_order);
     const qs = sp.toString();
     return apiFetch<PaginatedBatches>(`/batches${qs ? `?${qs}` : ""}`);
   },

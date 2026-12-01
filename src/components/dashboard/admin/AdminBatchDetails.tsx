@@ -124,6 +124,10 @@ export default function AdminBatchDetails({ batchId, onBack, onEdit, onDelete }:
                 <span className={`px-2.5 py-1 rounded-lg font-bold text-xs uppercase ${batch.status === 'upcoming' ? 'bg-sky-100 text-sky-700' : batch.status === 'ongoing' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>{batch.status}</span>
               </li>
               <li className="flex justify-between items-center py-2 border-b border-slate-200/60">
+                <span className="text-slate-500 font-semibold">Display Order</span>
+                <span className="px-2.5 py-0.5 rounded-lg bg-sky-50 text-[#0077b6] border border-sky-200 font-black text-xs">#{batch.order ?? "-"}</span>
+              </li>
+              <li className="flex justify-between items-center py-2 border-b border-slate-200/60">
                 <span className="text-slate-500 font-semibold">Capacity</span>
                 <span className="font-bold text-slate-800">{batch.enrolled_count || 0} / {batch.capacity} Students</span>
               </li>

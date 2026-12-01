@@ -12,12 +12,13 @@ export default function AllCoursesPage() {
     (async () => {
       try {
         const { batchesApi } = await import("@/services/api");
-        const res = await batchesApi.getAllBatches({ limit: 100 });
+        const res = await batchesApi.getAllBatches({ limit: 100, sort_order: "ASC" });
         if (!isMounted) return;
 
         if (res.statusCode === 200 && res.data?.items?.length) {
           const apiBatches = res.data.items
             .filter((b: any) => b.status === "ongoing")
+            .sort((a: any, b: any) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
             .map((b: any) => {
               const c = b.course || {};
             const price = b.price || 16000;

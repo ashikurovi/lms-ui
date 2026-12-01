@@ -18,6 +18,7 @@ export interface CourseItem {
   duration_unit?: "hours" | "days" | "weeks" | "months" | "years";
   status?: "draft" | "published" | "archived" | "upcoming";
   visibility?: "public" | "private" | "unlisted";
+  order?: number;
   mentor_ids?: string[];
   category?: { id: string; name: string; slug?: string };
   mentors?: { id: string; user?: { name: string; email?: string }; profileImage?: string; designation?: string }[];
@@ -49,6 +50,7 @@ export interface CreateCoursePayload {
   duration_unit?: string;
   status?: string;
   visibility?: string;
+  order?: number;
   mentor_ids?: string[];
 }
 
@@ -60,6 +62,8 @@ export const coursesApi = {
     category_id?: string;
     status?: string;
     level?: string;
+    order?: number | string;
+    sort_order?: "ASC" | "DESC";
   }): Promise<ApiResponse<PaginatedCourses>> {
     const sp = new URLSearchParams();
     if (params?.page) sp.set("page", params.page.toString());
@@ -68,6 +72,10 @@ export const coursesApi = {
     if (params?.category_id) sp.set("category_id", params.category_id);
     if (params?.status) sp.set("status", params.status);
     if (params?.level) sp.set("level", params.level);
+    if (params?.order !== undefined && params?.order !== "") {
+      sp.set("order", params.order.toString());
+    }
+    if (params?.sort_order) sp.set("sort_order", params.sort_order);
     const qs = sp.toString();
     return apiFetch<PaginatedCourses>(`/courses${qs ? `?${qs}` : ""}`);
   },

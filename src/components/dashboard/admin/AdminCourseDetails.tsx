@@ -149,6 +149,10 @@ export default function AdminCourseDetails({ course, onBack, onEdit, onDelete }:
                 <span className="font-bold text-slate-800 capitalize">{course.visibility}</span>
               </li>
               <li className="flex justify-between items-center py-2 border-b border-slate-200/60">
+                <span className="text-slate-500 font-semibold">Display Order</span>
+                <span className="px-2.5 py-0.5 rounded-lg bg-sky-50 text-[#0077b6] border border-sky-200 font-black text-xs">#{course.order ?? "-"}</span>
+              </li>
+              <li className="flex justify-between items-center py-2 border-b border-slate-200/60">
                 <span className="text-slate-500 font-semibold flex items-center gap-1.5"><DollarSign className="w-4 h-4"/> Pricing</span>
                 <div className="text-right">
                   {/* Assuming the API has price logic if we customized it, otherwise mock */}
