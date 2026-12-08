@@ -20,6 +20,15 @@ export function setAuthToken(token: string) {
   localStorage.setItem("bim_access_token", token);
 }
 
+export function clearAuthSession() {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem("bim_access_token");
+  localStorage.removeItem("bim_user_role");
+  localStorage.removeItem("bim_user_name");
+  localStorage.removeItem("bim_user_email");
+  localStorage.removeItem("bim_user_id");
+}
+
 export function clearAuthToken() {
   if (typeof window === "undefined") return;
   localStorage.removeItem("bim_access_token");
@@ -63,9 +72,26 @@ export async function apiFetch<T>(
     const json = await res.json().catch(() => ({}));
 
     if (!res.ok) {
+      const isAuthEndpoint =
+        endpoint.startsWith("/auth/login") ||
+        endpoint.startsWith("/auth/verify-otp") ||
+        endpoint.startsWith("/auth/send-otp");
+
+      if (res.status === 401 && !isAuthEndpoint) {
+        clearAuthToken();
+      }
+
+      const rawMessage = json.message || "An error occurred during API request";
+      const friendlyMessage =
+        res.status === 401 &&
+        !isAuthEndpoint &&
+        String(rawMessage).toLowerCase() === "unauthorized"
+          ? "Your login session has expired or is invalid. Please log in again."
+          : rawMessage;
+
       return {
         statusCode: res.status,
-        message: json.message || "An error occurred during API request",
+        message: friendlyMessage,
         error: json.error || res.statusText,
       };
     }

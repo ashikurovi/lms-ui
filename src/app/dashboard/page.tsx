@@ -14,6 +14,7 @@ import AssignmentUploadModal from "@/components/dashboard/student/AssignmentUplo
 import InstructorDashboardView from "@/components/dashboard/instructor/InstructorDashboardView";
 import AdminDashboardView from "@/components/dashboard/admin/AdminDashboardView";
 import { Lock, LogOut, ShieldAlert } from "lucide-react";
+import { getAuthToken, clearAuthSession } from "@/services/api/apiClient";
 
 export default function UnifiedDashboardPage() {
   const [mounted, setMounted] = useState(false);
@@ -52,10 +53,25 @@ export default function UnifiedDashboardPage() {
       else if (validRole === "admin") setAdminTabState(t as AdminDashboardTab);
     }
 
+    const redirectToLogin = () => {
+      clearAuthSession();
+      const target = `${window.location.pathname}${window.location.search}`;
+      window.location.href = `/login?redirect=${encodeURIComponent(target)}`;
+    };
+
+    if (!getAuthToken()) {
+      redirectToLogin();
+      return;
+    }
+
     (async () => {
       try {
         const { authApi } = await import("@/services/api/authApi");
         const res = await authApi.getMe();
+        if (res.statusCode === 401) {
+          redirectToLogin();
+          return;
+        }
         const user = res.data;
         if (res.statusCode === 200 && user) {
           if (user.isDeviceLocked) setIsDeviceLocked(true);

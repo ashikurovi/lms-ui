@@ -146,7 +146,17 @@ export default function AdminAddCourseView({ onBack, onAdd }: AdminAddCourseView
     setLoading(true);
     try {
       const { coursesApi } = await import("@/services/api/coursesApi");
-      const res = await coursesApi.createCourse(form as any);
+      const payload: CreateCoursePayload = {
+        ...form,
+        title: form.title.trim(),
+        slug: form.slug?.trim() || undefined,
+        category_id: form.category_id || undefined,
+        course_code: form.course_code?.trim() || undefined,
+        short_description: form.short_description?.trim() || undefined,
+        thumbnail: form.thumbnail?.trim() || undefined,
+        intro_video_url: form.intro_video_url?.trim() || undefined,
+      };
+      const res = await coursesApi.createCourse(payload);
       if (res.statusCode === 201 || res.statusCode === 200) {
         const savedSlug = res.data?.slug || form.slug;
         const wasAutoIncremented = savedSlug !== form.slug;
@@ -171,6 +181,24 @@ export default function AdminAddCourseView({ onBack, onAdd }: AdminAddCourseView
         const rawMsg = Array.isArray(res.message)
           ? res.message.join("\n")
           : res.message || res.error || "Unable to create course.";
+
+        if (res.statusCode === 401) {
+          setAlertModal({
+            isOpen: true,
+            type: "error",
+            statusCode: 401,
+            title: "Session Expired",
+            message:
+              rawMsg ||
+              "Your login session has expired. Please log in again to create this course.",
+            confirmText: "Log In Again",
+            onConfirm: () => {
+              setAlertModal((p) => ({ ...p, isOpen: false }));
+              window.location.href = `/login?redirect=${encodeURIComponent("/dashboard?role=admin&tab=courses")}`;
+            },
+          });
+          return;
+        }
 
         const isDuplicateSlug =
           res.statusCode === 409 ||
