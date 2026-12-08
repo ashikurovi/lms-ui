@@ -7,6 +7,7 @@ import { EnrolledCourse } from "@/types/dashboard";
 import StudentEnrolledCoursesGrid from "./StudentEnrolledCoursesGrid";
 import StudentCourseHub from "./StudentCourseHub";
 import StudentClassroomPlayer from "./StudentClassroomPlayer";
+import { sortByOrderAsc } from "@/utils/sortCurriculum";
 
 export default function StudentCoursePlayerTab() {
   const [courses, setCourses] = useState<EnrolledCourse[]>([]);
@@ -33,8 +34,8 @@ export default function StudentCoursePlayerTab() {
             let totalLessonsCount = 0;
             let completedLessonsCount = 0;
 
-            const mappedModules = (course.modules || []).sort((a: any, b: any) => a.order - b.order).map((mod: any, mIdx: number) => {
-               const mappedLessons = (mod.lessons || []).sort((a: any, b: any) => a.order - b.order).map((l: any, lIdx: number) => {
+            const mappedModules = sortByOrderAsc(course.modules).map((mod: any, mIdx: number) => {
+               const mappedLessons = sortByOrderAsc(mod.lessons).map((l: any, lIdx: number) => {
                   totalLessonsCount++;
                   const isCompleted = completedLessonIds.includes(l.id);
                   if (isCompleted) completedLessonsCount++;

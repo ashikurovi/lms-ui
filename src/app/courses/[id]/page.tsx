@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { batchesApi, BatchItem, reviewsApi } from "@/services/api";
 import { getAuthToken } from "@/services/api/apiClient";
+import { sortCourseCurriculum } from "@/utils/sortCurriculum";
 import Link from "next/link";
 import {
   Clock,
@@ -84,6 +85,12 @@ export default function CourseDetailsPage() {
         if (!isMounted) return;
 
         if (batchData) {
+          if (batchData.course) {
+            batchData = {
+              ...batchData,
+              course: sortCourseCurriculum(batchData.course),
+            };
+          }
           setBatch(batchData);
 
           // Expand the first module by default
