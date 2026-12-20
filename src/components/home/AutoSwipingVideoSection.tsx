@@ -375,7 +375,7 @@ export default function AutoSwipingVideoSection() {
   return (
     <section className="py-20 lg:py-28 bg-[#f4f7fb] font-sans border-b border-slate-200/80 overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10 sm:space-y-12">
-        
+
         {/* Section Header */}
         <ScrollReveal direction="up" duration={500} className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-4 border-b border-slate-200/80">
           <div className="space-y-2">
@@ -427,13 +427,12 @@ export default function AutoSwipingVideoSection() {
         {/* Content: Clean Grid for <= 3 videos (NO DUPLICATION), Carousel for > 3 videos */}
         {!hasSlider ? (
           <div
-            className={`grid gap-6 lg:gap-8 ${
-              videos.length === 1
+            className={`grid gap-6 lg:gap-8 ${videos.length === 1
                 ? "grid-cols-1 max-w-xl mx-auto"
                 : videos.length === 2
-                ? "grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto"
-                : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-            }`}
+                  ? "grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto"
+                  : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+              }`}
           >
             {videos.map((video) => (
               <VideoCard
@@ -487,11 +486,10 @@ export default function AutoSwipingVideoSection() {
               <button
                 key={dotIdx}
                 onClick={() => goToDot(dotIdx)}
-                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                  activeDot === dotIdx
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${activeDot === dotIdx
                     ? "w-8 bg-[#0077b6]"
                     : "w-2 bg-slate-300 hover:bg-slate-400"
-                }`}
+                  }`}
                 aria-label={`Go to slide ${dotIdx + 1}`}
               />
             ))}
