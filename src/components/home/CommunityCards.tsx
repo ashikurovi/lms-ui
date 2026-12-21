@@ -25,7 +25,7 @@ export default function CommunityCards() {
       title: "YouTube Channel",
       desc: "Watch free tutorials, BIM workflows, and practical engineering guides.",
       action: "Subscribe Channel",
-      link: "https://www.youtube.com",
+      link: "https://www.youtube.com/@BIMBuildBD",
       accentBorder: "group-hover:border-[#ff0000]/40",
       topGlow: "via-[#ff0000]",
       badgeBg: "bg-red-50 text-[#ff0000] group-hover:bg-[#ff0000] group-hover:text-white",

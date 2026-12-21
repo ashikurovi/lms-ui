@@ -51,69 +51,6 @@ function getFallbackThumbnail(videoUrl: string): string {
   return "https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=1200&q=80";
 }
 
-const FEATURED_VIDEOS: VideoItem[] = [
-  {
-    id: "v-1",
-    title: "High-Rise Commercial Building BIM Modeling & Coordination",
-    category: "Masterclass Demonstration",
-    software: "Revit Architecture & Structure",
-    duration: "48:20",
-    instructor: "Engr. Maidul Islam • Lead BIM Specialist",
-    thumbnail:
-      "https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=1200&q=80",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    tag: "LOD 400 Project",
-  },
-  {
-    id: "v-2",
-    title: "Multi-Discipline Clash Detection & Matrix Coordination in Navisworks",
-    category: "Live Class Recording",
-    software: "Navisworks • Revit MEP",
-    duration: "36:15",
-    instructor: "Souvik Karmakar • Senior BIM Coordinator",
-    thumbnail:
-      "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=80",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    tag: "Clash Matrix",
-  },
-  {
-    id: "v-3",
-    title: "Tekla Structures: Parametric Steel Connection Detailing & Rebar",
-    category: "Technical Workshop",
-    software: "Tekla Structures 2024",
-    duration: "52:40",
-    instructor: "Engr. Maidul • Steel Detailing Expert",
-    thumbnail:
-      "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    tag: "Steel Detailing",
-  },
-  {
-    id: "v-4",
-    title: "MEPF Mechanical HVAC Duct Routing & Firefighting Sprinkler Layout",
-    category: "Live Session Demo",
-    software: "Revit MEP & Dynamo",
-    duration: "41:10",
-    instructor: "Md. Ariful Haque • Senior MEP Engineer",
-    thumbnail:
-      "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    tag: "MEPF Systems",
-  },
-  {
-    id: "v-5",
-    title: "Automated Sheet Generation, Construction Documentation & Quantities",
-    category: "Practical BIM Lecture",
-    software: "Autodesk Revit & AutoCAD",
-    duration: "39:50",
-    instructor: "Tanvir Ahmed • Architectural Visualizer",
-    thumbnail:
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    tag: "Documentation",
-  },
-];
-
 function VideoCard({
   video,
   onPlay,
@@ -200,13 +137,14 @@ function VideoCard({
 }
 
 export default function AutoSwipingVideoSection() {
-  const [videos, setVideos] = useState<VideoItem[]>(FEATURED_VIDEOS);
+  const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(3);
   const [isPaused, setIsPaused] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(true);
 
-  // Load walkthroughs dynamically from API
+  // Load walkthroughs dynamically from API only (no default dummy videos)
   useEffect(() => {
     let isMounted = true;
     (async () => {
@@ -216,27 +154,32 @@ export default function AutoSwipingVideoSection() {
 
         if (
           (res.statusCode === 200 || res.statusCode === 201) &&
-          Array.isArray(res.data) &&
-          res.data.length > 0
+          Array.isArray(res.data)
         ) {
-          const activeOnly = res.data.filter((item) => item.isActive !== false);
-          if (activeOnly.length > 0) {
-            const mapped: VideoItem[] = activeOnly.map((w, idx) => ({
-              id: w.id || `w-${idx}`,
-              title: w.title,
-              category: "Live BIM Walkthrough",
-              software: "BIM Coordination & Detailing",
-              duration: "Full Walkthrough",
-              instructor: w.description || "Senior BIM Specialist",
-              thumbnail: w.thumbnail || getFallbackThumbnail(w.videoUrl),
-              videoUrl: formatVideoEmbedUrl(w.videoUrl),
-              tag: "Live Demo",
-            }));
-            setVideos(mapped);
-          }
+          const activeOnly = res.data
+            .filter((item: WalkthroughItem) => item.isActive !== false)
+            .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
+
+          const mapped: VideoItem[] = activeOnly.map((w, idx) => ({
+            id: w.id || `w-${idx}`,
+            title: w.title,
+            category: "Live BIM Walkthrough",
+            software: "BIM Coordination & Detailing",
+            duration: "Full Walkthrough",
+            instructor: w.description || "Senior BIM Specialist",
+            thumbnail: w.thumbnail || getFallbackThumbnail(w.videoUrl),
+            videoUrl: formatVideoEmbedUrl(w.videoUrl),
+            tag: "Live Demo",
+          }));
+          setVideos(mapped);
+        } else {
+          setVideos([]);
         }
       } catch (err) {
         console.error("Failed to load walkthroughs from API:", err);
+        if (isMounted) setVideos([]);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     })();
 
@@ -413,7 +356,7 @@ export default function AutoSwipingVideoSection() {
             )}
 
             <a
-              href="https://youtube.com"
+              href="https://www.youtube.com/@BIMBuildBD"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#0B2B56] text-[#0B2B56] hover:bg-[#0B2B56] hover:text-white text-xs sm:text-sm font-bold transition-all duration-200"
@@ -424,8 +367,23 @@ export default function AutoSwipingVideoSection() {
           </div>
         </ScrollReveal>
 
-        {/* Content: Clean Grid for <= 3 videos (NO DUPLICATION), Carousel for > 3 videos */}
-        {!hasSlider ? (
+        {/* Content: Loading skeleton, Empty state, Grid for <= 3 videos, or Carousel for > 3 videos */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className="bg-white rounded-3xl border border-slate-200/90 h-80 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : videos.length === 0 ? (
+          <div className="text-center py-12 px-4 rounded-3xl bg-white border border-slate-200/80 max-w-xl mx-auto">
+            <p className="text-sm sm:text-base text-slate-500 font-medium">
+              No live BIM walkthroughs available yet.
+            </p>
+          </div>
+        ) : !hasSlider ? (
           <div
             className={`grid gap-6 lg:gap-8 ${videos.length === 1
                 ? "grid-cols-1 max-w-xl mx-auto"

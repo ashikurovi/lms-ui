@@ -10,7 +10,26 @@ export default function FloatingWhatsApp() {
     return null;
   }
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-3">
+      {/* Direct Facebook Messenger Button */}
+      <a
+        href="https://m.me/BIMBuildBD"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#006AFF] via-[#0099FF] to-[#A033FF] hover:brightness-110 text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform cursor-pointer relative group"
+        aria-label="Chat on Messenger"
+      >
+        <svg className="w-6 h-6 fill-current relative z-10" viewBox="0 0 24 24">
+          <path d="M12 0C5.373 0 0 4.975 0 11.111c0 3.497 1.745 6.616 4.472 8.652V24l4.086-2.242c1.09.301 2.246.464 3.442.464 6.627 0 12-4.974 12-11.111C24 4.975 18.627 0 12 0zm1.191 14.963l-3.055-3.26-5.963 3.26L10.732 8l3.131 3.259L19.752 8l-6.561 6.963z" />
+        </svg>
+
+        {/* Tooltip on hover */}
+        <span className="absolute right-14 top-1/2 -translate-y-1/2 bg-slate-900 text-white text-xs font-semibold px-2.5 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-md">
+          Chat on Messenger
+        </span>
+      </a>
+
+      {/* Direct WhatsApp Button */}
       <a
         href="https://wa.me/8801348196498"
         target="_blank"

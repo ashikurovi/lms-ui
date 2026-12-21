@@ -50,6 +50,20 @@ export default function FooterSocialShare() {
             </svg>
           </a>
 
+          {/* Messenger */}
+          <a
+            href="https://m.me/BIMBuildBD"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-9 h-9 rounded-lg bg-gradient-to-tr from-[#006AFF] via-[#0099FF] to-[#A033FF] flex items-center justify-center hover:scale-110 hover:shadow-lg transition-all"
+            aria-label="Facebook Messenger"
+            title="Chat on Messenger"
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M12 0C5.373 0 0 4.975 0 11.111c0 3.497 1.745 6.616 4.472 8.652V24l4.086-2.242c1.09.301 2.246.464 3.442.464 6.627 0 12-4.974 12-11.111C24 4.975 18.627 0 12 0zm1.191 14.963l-3.055-3.26-5.963 3.26L10.732 8l3.131 3.259L19.752 8l-6.561 6.963z" />
+            </svg>
+          </a>
+
           {/* LinkedIn */}
           <a
             href="https://www.linkedin.com/company/bimbuildbd/home"
