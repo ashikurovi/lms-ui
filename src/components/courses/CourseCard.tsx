@@ -113,21 +113,13 @@ export default function CourseCard({
             </div>
           )}
 
-          {/* Bottom Countdown Banner */}
-          {timeLeft && (
-            <div
-              className={`absolute bottom-0 left-0 right-0 py-1.5 px-3 backdrop-blur-md border-t border-white/10 flex items-center justify-center gap-1.5 z-10 ${
-                isEndingSoon
-                  ? "bg-rose-600/95 text-white"
-                  : "bg-[#072244]/90 text-sky-300"
-              }`}
-            >
-              <Clock className={`w-3 h-3 ${isEndingSoon ? "animate-pulse" : ""}`} />
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
-                Ends In: {timeLeft}
-              </span>
-            </div>
-          )}
+          {/* Bottom Status Banner */}
+          <div className="absolute bottom-0 left-0 right-0 py-1.5 px-3 backdrop-blur-md border-t border-white/10 flex items-center justify-center gap-1.5 z-10 bg-[#072244]/90 text-sky-300">
+            <Clock className="w-3 h-3" />
+            <span className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
+              Ongoing
+            </span>
+          </div>
         </div>
 
         {/* Content Body */}

@@ -57,7 +57,7 @@ export default function StudentProfileTab({ currentUser }: StudentProfileTabProp
     try {
       const { uploadApi } = await import("@/services/api/uploadApi");
       const res = await uploadApi.uploadFile(file);
-      if (res.statusCode === 201 && res.data?.url) {
+      if ((res.statusCode === 200 || res.statusCode === 201) && res.data?.url) {
         setAvatar(res.data.url);
       } else {
         alert("Upload failed. Please try again.");
